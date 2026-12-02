@@ -7,7 +7,7 @@ CREATE TABLE Book (
     isbn				varchar(13)				default null,
     created_date		datetime(6)				default null,
     update_date			datetime(6)				default null,
-
+    available           boolean                 default true,
     publication_year	smallint				default null
 )engine = InnoDB;
 
@@ -32,4 +32,12 @@ CREATE TABLE IssueBook (
     return_date			date					default null,
     constraint fk_book foreign key (book_id)  references Book(id),
     constraint fk_student foreign key (student_id) references Student(id)
+)engine = InnoDB;
+
+CREATE TABLE Users (
+    id 					CHAR(36) 				NOT NULL,
+    username 			VARCHAR(50) 			NOT NULL UNIQUE,
+    password			VARCHAR(255) 			NOT NULL,
+    enabled 			BOOLEAN 				NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id)
 )engine = InnoDB;
