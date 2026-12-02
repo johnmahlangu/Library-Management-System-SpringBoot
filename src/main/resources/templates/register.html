@@ -32,6 +32,8 @@
 		 	<input type="password"
 		 		   id="confirmPassword"
 		 		   th:field="*{confirmPassword}">
+		 		   
+		 	<p th:errors="*{confirmPassword}"></p>
 		 </div>
 		 
 		 <button type="submit">Register</button>
