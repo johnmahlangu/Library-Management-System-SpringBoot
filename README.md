@@ -176,20 +176,6 @@ Spring profiles select the database connection. The `local` profile is active by
 
 Edit the username and password in `application-local.properties` to match your own MySQL setup.
 
-To run with the `prod` profile, set these environment variables and activate the profile:
-
-```
-MYSQL_URL        # JDBC URL without the "jdbc:" prefix, e.g. mysql://host:3306/dbname
-MYSQLUSER
-MYSQLPASSWORD
-```
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
-```
-
-Hibernate runs with `spring.jpa.hibernate.ddl-auto=update`, so missing tables and columns are created on startup.
-
 ---
 
 ## Getting Started
