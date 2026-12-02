@@ -18,7 +18,7 @@ public class RegistrationDTO {
 	
 	@NotBlank(message = "Password is required")
 	@Size(min = 3, max = 100,
-			message = "Password must contain at least 8 characters")
+			message = "Password must contain at least be 3 characters")
 	private String password;
 	
 	@NotBlank(message = "Please confirm your password")
