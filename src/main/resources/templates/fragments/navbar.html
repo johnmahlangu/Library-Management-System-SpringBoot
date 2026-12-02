@@ -7,25 +7,24 @@
 
 	<a th:href="@{/}">
 		Dashboard
-	</a>
-	
+	</a>	
 	|
-	
 	<a th:href="@{/books}">
 		Books
-	</a>
-	
+	</a>	
 	|
-	
 	<a th:href="@{/students}">
 		Students
-	</a>
-	
+	</a>	
 	|
-	
 	<a th:href="@{/issues}">
 		Issue Records
 	</a>
+	
+	<form th:action="@{/logout}" method="post">
+		<br>
+		<button type="submit">Logout</button>
+	</form>
 	
 	<hr>
 </nav>
