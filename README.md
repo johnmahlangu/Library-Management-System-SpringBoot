@@ -27,12 +27,11 @@ A Spring Boot web application for managing a library's books, students, and book
 | View layer | Thymeleaf |
 | Security | Spring Security (form login) |
 | Persistence | Spring Data JPA + Hibernate |
-| Database | MySQL 8+ (H2 on the classpath) |
+| Database | MySQL 8+ |
 | Object mapping | MapStruct 1.6.3 |
 | Boilerplate reduction | Lombok |
 | Validation | Jakarta Bean Validation |
 | Testing | JUnit 5, Mockito, Spring MockMvc |
-| Build | Maven (wrapper included) |
 
 ---
 
