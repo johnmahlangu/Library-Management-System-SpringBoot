@@ -1,27 +1,40 @@
 # Library Management System
 
-A Spring Boot web application for managing a library's books, students, and book-issuing operations. The project exposes a RESTful API backed by MySQL, with a Thymeleaf front-end currently under development.
+A Spring Boot web application for managing a library's books, students, and book-issuing operations. It has a Thymeleaf web interface protected by form-based login, plus a REST API, all backed by MySQL.
 
-\---
+---
+
+## Features
+
+- Manage books and students (create, view, edit, delete, search)
+- Issue a book to a student with a due date, and record its return
+- Track whether each book is available, and each issue's status (`ISSUED`, `RETURNED`, `OVERDUE`)
+- View all issues, active issues, returned books, and a single student's issue history
+- Home dashboard showing totals for books, students, active issues and returned books
+- User registration, login and logout (Spring Security, BCrypt-hashed passwords)
+- REST API under `/api/v1`
+- Validation on all input, with a global handler that returns field errors as JSON
+
+---
 
 ## Tech Stack
 
-|Layer|Technology|
-|-|-|
-|Language|Java 25|
-|Framework|Spring Boot 4.0.6|
-|Web|Spring MVC (`spring-boot-starter-webmvc`)|
-|Persistence|Spring Data JPA + Hibernate|
-|Database (prod)|MySQL 8+|
-|Database (test)|H2 (in-memory)|
-|View Layer|Thymeleaf *(in progress)*|
-|Object Mapping|MapStruct 1.6.3|
-|Boilerplate reduction|Lombok|
-|Validation|Jakarta Bean Validation (`spring-boot-starter-validation`)|
-|Testing|JUnit 5, Mockito, Spring MockMvc|
-|Build|Maven (Maven Wrapper included)|
+| Layer | Technology |
+|---|---|
+| Language | Java 25 |
+| Framework | Spring Boot 4.0.6 |
+| Web | Spring MVC |
+| View layer | Thymeleaf |
+| Security | Spring Security (form login) |
+| Persistence | Spring Data JPA + Hibernate |
+| Database | MySQL 8+ (H2 on the classpath) |
+| Object mapping | MapStruct 1.6.3 |
+| Boilerplate reduction | Lombok |
+| Validation | Jakarta Bean Validation |
+| Testing | JUnit 5, Mockito, Spring MockMvc |
+| Build | Maven (wrapper included) |
 
-\---
+---
 
 ## Project Structure
 
@@ -29,172 +42,213 @@ A Spring Boot web application for managing a library's books, students, and book
 src/
 ├── main/
 │   ├── java/com/thokozanimahlangu/
-│   │   ├── bootstrap/          # BootStrapData – seeds the DB on startup
-│   │   ├── controllers/        # REST controllers (Book, Student) + NotFoundException
-│   │   ├── entities/           # JPA entities: Book, Student, IssueBook
-│   │   ├── models/             # DTOs: BookDTO, StudentDTO, IssueBookRequestDTO, IssueBookResponseDTO
-│   │   ├── mappers/            # MapStruct interfaces: BookMapper, StudentMapper, IssueBookMapper
-│   │   ├── repositories/       # Spring Data repositories + JPA Specifications
-│   │   └── services/           # Service interfaces + JPA implementations
+│   │   ├── bootstrap/       # BootStrapData: seeds sample books and students
+│   │   ├── controllers/     # REST controllers: Book, Student, IssueBook
+│   │   ├── web/             # Thymeleaf controllers: Home, Authentication, Book, Student, IssueBook
+│   │   ├── security/        # SecurityConfig
+│   │   ├── entities/        # Book, Student, IssueBook, User
+│   │   ├── models/          # DTOs and the IssueStatus enum
+│   │   ├── mappers/         # MapStruct: Book, Student, IssueBook
+│   │   ├── repositories/    # Spring Data repositories + JPA Specifications
+│   │   ├── services/        # Service interfaces + JPA implementations, CustomUserDetailsService
+│   │   └── exceptions/      # NotFoundException, BookAlreadyIssued/Returned, CustomErrorController
 │   └── resources/
 │       ├── application.properties
-│       ├── static/             # CSS / JS assets (planned)
-│       └── templates/          # Thymeleaf templates (planned)
+│       ├── application-local.properties
+│       ├── application-prod.properties
+│       └── templates/       # books/, students/, issues/, fragments/, index, login, register
 └── test/
     └── java/com/thokozanimahlangu/
-        ├── bootstrap/          # BootStrapDataTest
-        └── controllers/        # ControllerTests (Book, Student) + Integration Tests(Book, Student)
+        ├── bootstrap/       # BootStrapDataTest
+        └── controllers/     # BookControllerTest, StudentControllerTest (slice)
+                             # BookControllerIT, StudentControllerIT (integration)
 ```
 
-\---
+---
 
 ## Domain Model
 
 ### Book
-
-|Field|Type|Constraints|
-|-|-|-|
-|id|UUID|Primary key, auto-generated|
-|title|String|`@NotBlank`, max 100 chars|
-|author|String|`@NotBlank`, max 250 chars|
-|isbn|String|`@NotBlank`, max 17 chars|
-|publicationYear|Integer|`@NotNull`|
-|createdDate|LocalDateTime|Auto-set on insert|
-|updateDate|LocalDateTime|Auto-updated|
+| Field | Type | Notes |
+|---|---|---|
+| id | UUID | Primary key, auto-generated |
+| title | String | Required, max 100 chars |
+| author | String | Required, max 250 chars |
+| isbn | String | Required, max 17 chars |
+| publicationYear | Integer | Required |
+| available | boolean | Defaults to `true`; set to `false` while issued |
+| createdDate / updateDate | LocalDateTime | Set automatically |
 
 ### Student
-
-|Field|Type|Constraints|
-|-|-|-|
-|id|UUID|Primary key, auto-generated|
-|firstName|String|`@NotBlank`, max 100 chars|
-|lastName|String|`@NotBlank`, max 100 chars|
-|email|String|`@NotBlank`, max 100 chars|
-|createdDate|LocalDateTime|Auto-set on insert|
-|updateDate|LocalDateTime|Auto-updated|
+| Field | Type | Notes |
+|---|---|---|
+| id | UUID | Primary key, auto-generated |
+| firstName | String | Required, max 100 chars |
+| lastName | String | Required, max 100 chars |
+| email | String | Required, max 100 chars, unique in the database |
+| createdDate / updateDate | LocalDateTime | Set automatically |
 
 ### IssueBook
+Links one `Student` to one `Book` (many-to-one on both sides).
 
-Tracks which student has borrowed which book, along with issue date, due date, status and return date. References `Book` and `Student` via foreign keys.
+| Field | Type | Notes |
+|---|---|---|
+| id | UUID | Primary key, auto-generated |
+| student / book | relation | Who borrowed what |
+| issueDate | LocalDateTime | Set automatically |
+| dueDate | LocalDate | Required in the issue request |
+| returnDate | LocalDate | Set when the book is returned |
+| status | `IssueStatus` | `ISSUED`, `RETURNED` or `OVERDUE` |
 
-\---
+### User
+Application login account (table `users`): `id`, unique `username`, BCrypt-hashed `password`, `enabled`.
+
+---
+
+## Web Pages
+
+All pages require login except `/login`, `/register` and `/css/**`.
+
+| Path | Description |
+|---|---|
+| `/` | Dashboard with totals |
+| `/login`, `/register`, `/logout` | Authentication |
+| `/books` | List and search; also `/books/create`, `/books/{id}`, `/books/edit/{id}` |
+| `/students` | List and search; also `/students/create`, `/students/{id}`, `/students/edit/{id}` |
+| `/issues` | All issues; also `/issues/active`, `/issues/returned`, `/issues/create`, `/issues/{id}` |
+
+---
 
 ## REST API
 
-### Books - `/api/v1/book`
+Base path: `/api/v1`. Requests must be authenticated.
 
-|Method|Endpoint|Description|Response|
-|-|-|-|-|
-|`GET`|`/api/v1/book`|List all books (filterable)|`200 OK`|
-|`GET`|`/api/v1/book/{bookId}`|Get a single book by UUID|`200 OK` / `404`|
-|`POST`|`/api/v1/book`|Create a new book|`201 Created` + `Location` header|
-|`PUT`|`/api/v1/book/{bookId}`|Full update of a book|`204 No Content` / `404`|
-|`PATCH`|`/api/v1/book/{bookId}`|Partial update of a book|`204 No Content`|
-|`DELETE`|`/api/v1/book/{bookId}`|Delete a book|`204 No Content` / `404`|
+### Books: `/api/v1/books`
 
-**Query parameters for `GET /api/book`:** `title`, `author`, `isbn`, `publicationYear`
+| Method | Endpoint | Description | Response |
+|---|---|---|---|
+| `GET` | `/api/v1/books` | List books (filterable) | `200` |
+| `GET` | `/api/v1/books/{bookId}` | Get one book | `200` / `404` |
+| `POST` | `/api/v1/books` | Create a book | `201` + `Location` |
+| `PUT` | `/api/v1/books/{bookId}` | Full update | `204` / `404` |
+| `PATCH` | `/api/v1/books/{bookId}` | Partial update | `204` |
+| `DELETE` | `/api/v1/books/{bookId}` | Delete | `204` / `404` |
 
-### Students - `/api/v1/student`
+Filters: `id`, `title`, `author`, `publicationYear`, `isbn`, `available`
 
-|Method|Endpoint|Description|Response|
-|-|-|-|-|
-|`GET`|`/api/v1/student`|List all students (filterable)|`200 OK`|
-|`GET`|`/api/v1/student/{studentId}`|Get a single student by UUID|`200 OK` / `404`|
-|`POST`|`/api/v1/student`|Create a new student|`201 Created`|
-|`PUT`|`/api/v1/student/{studentId}`|Full update of a student|`204 No Content` / `404`|
-|`DELETE`|`/api/v1/student/{studentId}`|Delete a student|`204 No Content` / `404`|
+### Students: `/api/v1/students`
 
-**Query parameters for `GET /api/student`:** `firstName`, `lastName`, `email`
+| Method | Endpoint | Description | Response |
+|---|---|---|---|
+| `GET` | `/api/v1/students` | List students (filterable) | `200` |
+| `GET` | `/api/v1/students/{studentId}` | Get one student | `200` / `404` |
+| `POST` | `/api/v1/students` | Create a student | `201` + `Location` |
+| `PUT` | `/api/v1/students/{studentId}` | Full update | `204` / `404` |
+| `PATCH` | `/api/v1/students/{studentId}` | Partial update | `204` / `404` |
+| `DELETE` | `/api/v1/students/{studentId}` | Delete | `204` / `404` |
 
-### IssuedBooks - `/api/v1/issues`
+Filters: `studentId`, `firstName`, `lastName`, `email`
 
-|Method|Endpoint|Description|Response|
-|-|-|-|-|
-|`GET`|`/api/v1/issues`|List all issued books|`200 OK`|
-|`GET`|`/api/v1/issues/{issuedId}`|Get a single issued book by UUID|`200 OK` / `404`|
-|`POST`|`/api/v1/issues`|Create a new issue book record|`201 Created`|
-\---
+### Issues: `/api/v1/issues`
 
-## Database Setup
+| Method | Endpoint | Description | Response |
+|---|---|---|---|
+| `POST` | `/api/v1/issues` | Issue a book (`studentId`, `bookId`, `dueDate`) | `201` + `Location` |
+| `PATCH` | `/api/v1/issues/{issueId}/return` | Return a book | `204` / `404` |
+| `GET` | `/api/v1/issues` | List all issues | `200` |
+| `GET` | `/api/v1/issues/{issueId}` | Get one issue | `200` / `404` |
+| `GET` | `/api/v1/issues/active` | Issues not yet returned | `200` |
+| `GET` | `/api/v1/issues/returned` | Returned issues | `200` |
+| `GET` | `/api/v1/students/{studentId}/issues` | A student's full history | `200` / `404` |
+| `GET` | `/api/v1/students/{studentId}/issues/active` | A student's active issues | `200` / `404` |
 
-The project targets **MySQL**. A setup script is provided at the project root.
+Issuing a book that is already out is rejected with `BookAlreadyIssuedException`.
 
-```sql
--- Run this once to create the database and tables
-source SetUpSQL.sql
+---
+
+## Configuration
+
+Spring profiles select the database connection. The `local` profile is active by default.
+
+| Profile | File | Connection |
+|---|---|---|
+| `local` (default) | `application-local.properties` | MySQL at `localhost:3306/lmsdb`, user `root` / password `root` |
+| `prod` | `application-prod.properties` | Taken from environment variables |
+
+Edit the username and password in `application-local.properties` to match your own MySQL setup.
+
+To run with the `prod` profile, set these environment variables and activate the profile:
+
+```
+MYSQL_URL        # JDBC URL without the "jdbc:" prefix, e.g. mysql://host:3306/dbname
+MYSQLUSER
+MYSQLPASSWORD
 ```
 
-This creates the `LMSdb` database and the `Book`, `Student`, and `IssueBook` tables with the correct schema and foreign-key constraints.
-
-Configure your connection in `src/main/resources/application.properties`:
-
-```properties
-spring.application.name=Library-Management-System
-
-spring.datasource.url=jdbc:mysql://localhost:3306/LMSdb
-spring.datasource.username=root
-spring.datasource.password=root
-
-spring.jpa.hibernate.ddl-auto=update
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
 ```
 
-\---
+Hibernate runs with `spring.jpa.hibernate.ddl-auto=update`, so missing tables and columns are created on startup.
+
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-* Java 25+
-* Maven 3.9+ (or use the included `./mvnw` wrapper)
-* MySQL 8+
+- Java 25+
+- Maven 3.9+ (or the included `./mvnw`)
+- MySQL 8+
 
 ### Run the application
 
 ```bash
-# Clone the repository
 git clone git@github.com:johnmahlangu/Library-Management-System-SpringBoot.git
 cd Library-Management-System
 
-# Set up the database (see Database Setup above)
-
-# Build and run
+# Create the database (see below), then:
 ./mvnw spring-boot:run
 ```
 
-The application starts on `http://localhost:8080`.
+Open `http://localhost:8080`, register an account at `/register`, then log in.
 
-\---
+### Database setup
+
+`SetUpSQL.sql` creates the `LMSdb` database and the `Book`, `Student` and `IssueBook` tables.
+
+```bash
+mysql -u root -p < SetUpSQL.sql
+```
+
+---
 
 ## Running Tests
-
-Tests use an in-memory H2 database and Spring MockMvc — no MySQL instance required.
 
 ```bash
 ./mvnw test
 ```
 
-Current test coverage includes:
+- `BookControllerTest`, `StudentControllerTest`: MockMvc slice tests with a mocked service layer. No database needed.
+- `BookControllerIT`, `StudentControllerIT`: full `@SpringBootTest` integration tests using the configured datasource.
+- `BootStrapDataTest`: checks the seed data loads.
 
-* `BookControllerTest` — MockMvc slice tests for all six book endpoints (GET by ID, GET list, POST, PUT, PATCH, DELETE), including the `404 Not Found` path.
-* `BootStrapDataTest` — verifies that seed data loads correctly on startup.
-
-\---
+---
 
 ## Roadmap
 
-* \[x] JPA entities (Book, Student, IssueBook)
-* \[x] Repository layer with JPA Specifications for dynamic filtering
-* \[x] Service layer (interface + JPA implementation)
-* \[x] REST controllers (Book, Student)
-* \[x] MapStruct mappers (Book, Student)
-* \[x] Bootstrap seed data
-* \[ ] **Unit tests** *(in progress)*
-* \[x] MapStruct mapping
-* \[ ] **Thymeleaf front-end** (HTML \& CSS) *(planned)*
+- [x] JPA entities, repositories and JPA Specifications
+- [x] Service layer, REST controllers and MapStruct mappers
+- [x] Issue and return books
+- [x] Authentication (register, login, logout)
+- [x] Thymeleaf pages for books, students and issues
+- [x] Book and student controller tests (slice and integration)
+- [ ] Tests for the issue controller, services and security
+- [ ] CSS styling
+- [ ] Automatic `OVERDUE` status
 
-\---
+---
 
 ## Author
 
 Thokozani Mahlangu
-
