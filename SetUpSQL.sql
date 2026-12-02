@@ -33,3 +33,11 @@ CREATE TABLE IssueBook (
     constraint fk_book foreign key (book_id)  references Book(id),
     constraint fk_student foreign key (student_id) references Student(id)
 )engine = InnoDB;
+
+CREATE TABLE Users (
+    id 					CHAR(36) 				NOT NULL,
+    username 			VARCHAR(50) 			NOT NULL UNIQUE,
+    password			VARCHAR(255) 			NOT NULL,
+    enabled 			BOOLEAN 				NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (id)
+)engine = InnoDB;
