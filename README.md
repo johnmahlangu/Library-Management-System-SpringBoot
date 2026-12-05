@@ -163,7 +163,7 @@ All pages require login except `/login`, `/register` and `/css/**`.
 - [x] Thymeleaf pages for books, students and issues
 - [x] Book and student controller tests (slice and integration)
 - [ ] Tests for the issue controller, services and security
-- [ ] CSS styling
+- [x] CSS styling
 - [ ] Automatic `OVERDUE` status
 
 ---
