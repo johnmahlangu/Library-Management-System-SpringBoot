@@ -22,17 +22,16 @@ A Spring Boot web application for managing a library's books, students, and book
 | Layer | Technology |
 |---|---|
 | Language | Java 25 |
-| Framework | Spring Boot 4.0.6 |
+| Framework | Spring Boot |
 | Web | Spring MVC |
 | View layer | Thymeleaf |
 | Security | Spring Security (form login) |
 | Persistence | Spring Data JPA + Hibernate |
-| Database | MySQL 8+ (H2 on the classpath) |
-| Object mapping | MapStruct 1.6.3 |
+| Database | MySQL 8+ |
+| Object mapping | MapStruct |
 | Boilerplate reduction | Lombok |
 | Validation | Jakarta Bean Validation |
 | Testing | JUnit 5, Mockito, Spring MockMvc |
-| Build | Maven (wrapper included) |
 
 ---
 
@@ -100,9 +99,6 @@ Links one `Student` to one `Book` (many-to-one on both sides).
 | returnDate | LocalDate | Set when the book is returned |
 | status | `IssueStatus` | `ISSUED`, `RETURNED` or `OVERDUE` |
 
-### User
-Application login account (table `users`): `id`, unique `username`, BCrypt-hashed `password`, `enabled`.
-
 ---
 
 ## Web Pages
@@ -121,8 +117,6 @@ All pages require login except `/login`, `/register` and `/css/**`.
 
 ## REST API
 
-Base path: `/api/v1`. Requests must be authenticated.
-
 ### Books: `/api/v1/books`
 
 | Method | Endpoint | Description | Response |
@@ -134,8 +128,6 @@ Base path: `/api/v1`. Requests must be authenticated.
 | `PATCH` | `/api/v1/books/{bookId}` | Partial update | `204` |
 | `DELETE` | `/api/v1/books/{bookId}` | Delete | `204` / `404` |
 
-Filters: `id`, `title`, `author`, `publicationYear`, `isbn`, `available`
-
 ### Students: `/api/v1/students`
 
 | Method | Endpoint | Description | Response |
@@ -146,8 +138,6 @@ Filters: `id`, `title`, `author`, `publicationYear`, `isbn`, `available`
 | `PUT` | `/api/v1/students/{studentId}` | Full update | `204` / `404` |
 | `PATCH` | `/api/v1/students/{studentId}` | Partial update | `204` / `404` |
 | `DELETE` | `/api/v1/students/{studentId}` | Delete | `204` / `404` |
-
-Filters: `studentId`, `firstName`, `lastName`, `email`
 
 ### Issues: `/api/v1/issues`
 
@@ -161,77 +151,6 @@ Filters: `studentId`, `firstName`, `lastName`, `email`
 | `GET` | `/api/v1/issues/returned` | Returned issues | `200` |
 | `GET` | `/api/v1/students/{studentId}/issues` | A student's full history | `200` / `404` |
 | `GET` | `/api/v1/students/{studentId}/issues/active` | A student's active issues | `200` / `404` |
-
-Issuing a book that is already out is rejected with `BookAlreadyIssuedException`.
-
----
-
-## Configuration
-
-Spring profiles select the database connection. The `local` profile is active by default.
-
-| Profile | File | Connection |
-|---|---|---|
-| `local` (default) | `application-local.properties` | MySQL at `localhost:3306/lmsdb`, user `root` / password `root` |
-| `prod` | `application-prod.properties` | Taken from environment variables |
-
-Edit the username and password in `application-local.properties` to match your own MySQL setup.
-
-To run with the `prod` profile, set these environment variables and activate the profile:
-
-```
-MYSQL_URL        # JDBC URL without the "jdbc:" prefix, e.g. mysql://host:3306/dbname
-MYSQLUSER
-MYSQLPASSWORD
-```
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=prod
-```
-
-Hibernate runs with `spring.jpa.hibernate.ddl-auto=update`, so missing tables and columns are created on startup.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Java 25+
-- Maven 3.9+ (or the included `./mvnw`)
-- MySQL 8+
-
-### Run the application
-
-```bash
-git clone git@github.com:johnmahlangu/Library-Management-System-SpringBoot.git
-cd Library-Management-System
-
-# Create the database (see below), then:
-./mvnw spring-boot:run
-```
-
-Open `http://localhost:8080`, register an account at `/register`, then log in.
-
-### Database setup
-
-`SetUpSQL.sql` creates the `LMSdb` database and the `Book`, `Student` and `IssueBook` tables.
-
-```bash
-mysql -u root -p < SetUpSQL.sql
-```
-
----
-
-## Running Tests
-
-```bash
-./mvnw test
-```
-
-- `BookControllerTest`, `StudentControllerTest`: MockMvc slice tests with a mocked service layer. No database needed.
-- `BookControllerIT`, `StudentControllerIT`: full `@SpringBootTest` integration tests using the configured datasource.
-- `BootStrapDataTest`: checks the seed data loads.
 
 ---
 
