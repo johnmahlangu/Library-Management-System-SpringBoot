@@ -2,31 +2,20 @@
 <html xmlns:th="www.thymeleaf.org">
 
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
 
-<nav th:fragment="navbar">
-
-	<a th:href="@{/}">
-		Dashboard
-	</a>	
-	|
-	<a th:href="@{/books}">
-		Books
-	</a>	
-	|
-	<a th:href="@{/students}">
-		Students
-	</a>	
-	|
-	<a th:href="@{/issues}">
-		Issue Records
-	</a>
-	
-	<form th:action="@{/logout}" method="post">
-		<br>
-		<button type="submit">Logout</button>
-	</form>
-	
-	<hr>
+<nav th:fragment="navbar" class="site-nav">
+	<div class="nav-inner">
+		<div class="nav-links">
+			<a th:href="@{/}">Dashboard	</a>	
+			<a th:href="@{/books}">Books</a>
+			<a th:href="@{/students}">Students</a>
+			<a th:href="@{/issues}">Issue Records</a>
+		</div>
+		<form th:action="@{/logout}" method="post" class="logout-form">
+			<button type="submit" class="btn btn-logout">Logout</button>
+		</form>
+	</div>
 </nav>
 </body>
 </html>

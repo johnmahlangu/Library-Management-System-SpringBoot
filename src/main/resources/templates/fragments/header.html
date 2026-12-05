@@ -2,12 +2,16 @@
 <html xmlns:th="www.thymeleaf.org">
 
 <body>
-
-<header th:fragment="header">
-	<h1>Library Management System</h1>
-	
-	<hr>
-	
+<main class="page-container">
+<header th:fragment="header" class="site-header">
+	<div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark">L</span>
+            <span>Library Management System</span>
+        </a>
+        <span class="header-caption">Library administration</span>
+    </div>	
 </header>
+</main>
 </body>
 </html>

@@ -7,7 +7,8 @@
 <div th:replace = "~{fragments/header :: header}"></div>
 <div th:replace = "~{fragments/navbar :: navbar}"></div>
 
-<h2>Issue Records</h2>
+<main class="page-container">
+<div class="page-heading"><div><p class="eyebrow">CIRCULATION</p><h1>Issue Records</h1><p class="page-description">Track borrowed books and returns.</p></div><a class="btn btn-primary" th:href="@{/issues/create}">Issue New Book</a></div>
 
 <p>
 	<a th:href="@{/issues/create}">
@@ -29,7 +30,7 @@
 	
 </form>
 
-<table border="1">
+<table class="data-table">
 	
 	<thead>
 		<tr>
@@ -61,7 +62,7 @@
 					  method="post"
 					  style="display:inline">
 					  
-					  <button type="submit">
+					  <button type="submit" class="btn btn-primary">
 					  	Return
 					  </button>
 				</form>
@@ -71,6 +72,6 @@
 </table>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
-
+</main>
 </body>
 </html>

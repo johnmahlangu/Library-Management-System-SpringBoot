@@ -2,46 +2,50 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Create an Account')}"></head>
 
-<body>
+<body class="auth-page">
+
+	<div class="auth-card">
+	
 	<h1>Create an Account</h1>
 	
 	<form th:action="@{/register}"
 		  th:object="${registrationDTO}"
 		  method="post">
 		  
-		 <div>
+		 <div class="form-group">
 		 	<label for="username">Username</label>
 		 	<input type="text"
 		 		   id="username"
 		 		   th:field="*{username}">
 		 		   
-		    <p th:errors="*{username}"></p>
+		    <p class="error-message" th:errors="*{username}"></p>
 		 </div>
 		 
-		 <div>
+		 <div class="form-group">
 		 	<label for="password">Password</label>
 		 	<input type="password"
 		 		   id="username"
 		 		   th:field="*{password}">
 		 		   
-		 	<p th:errors="*{password}"></p>
+		 	<p class="error-message" th:errors="*{password}"></p>
 		 </div>
 		 
-		 <div>
+		 <div class="form-group">
 		 	<label for="confirmPassword">Confirm Password</label>
 		 	<input type="password"
 		 		   id="confirmPassword"
 		 		   th:field="*{confirmPassword}">
 		 		   
-		 	<p th:errors="*{confirmPassword}"></p>
+		 	<p class="error-message" th:errors="*{confirmPassword}"></p>
 		 </div>
 		 
-		 <button type="submit">Register</button>
+		 <button class="btn btn-primary btn-full" type="submit">Register</button>
 	</form>
 	
-	<p>
+	<p class="auth-switch">
 		Already have an Account?
 		<a th:href="@{/login}">Login</a>
 	</p>
+	</div>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns=th:"http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Dashboard')}"></head>
 
 <body>
@@ -8,10 +8,10 @@
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<main>
-	<h2>Dashboard</h2>
+<main class="page-container">
+	<div class="page-heading"><div><h2>Dashboard</h2></div></div>
 	
-	<table border="1" cellpadding="10">
+	<table class="stats-table">
 		
 		<tr>
 			<th>Total Books</th>
