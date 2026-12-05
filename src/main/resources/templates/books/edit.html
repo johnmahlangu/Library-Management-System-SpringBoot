@@ -3,8 +3,11 @@
 <head th:replace="~{fragments/head :: head('Edit Book Details')}"></head>
 
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-container">
 
-<h2> Edit Book Details</h2>
+<div class="page-heading"><div><p class="eyebrow">BOOKS</p><h1>Edit Book Details</h1></div></div>
 
 <hr>
 
@@ -36,11 +39,12 @@
 	
 	<tr>
 		<td colspan="2">		
-		<button type="submit">Update Book</button>		
+		<button class="btn btn-primary" type="submit">Update Book</button>		
 		<a th:href="@{/books}">Cancel</a>		
 		</td>
 	</tr>
 </table>	  
 </form>
+</main>
 </body>
 </html>

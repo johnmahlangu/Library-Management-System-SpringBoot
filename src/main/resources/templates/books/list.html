@@ -6,12 +6,12 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<!--
-<div th:replace="~{fragments/messages :: messages}"></div>
--->
-<h2>Manage Books</h2>
 
-<h3>Search Books</h3>
+<main class="page-container">
+
+<div class="page-heading"><div><p class="eyebrow">CATALOGUE</p><h1>Manage Books</h1><p class="page-description">Search, view and maintain your library collection.</p></div><a class="btn btn-primary" th:href="@{/books/create}">Add New Book</a></div>
+
+<h2 class="section-title">Search Books</h2>
 
 <form th:action="@{/books}" method="get">
 
@@ -55,8 +55,8 @@
 		
 		<tr>
 			<td colspan="2">
-				<button type="submit">Search</button>
-				<a th:href="@{/books}">Clear Search</a>
+				<button class="btn btn-primary" type="submit">Search</button>
+				<a th:href="@{/books}" class="text-link">Clear Search</a>
 			</td>
 		</tr>
 	</table>
@@ -70,7 +70,7 @@
 
 <br>
 
-<table border="1">
+<table class="data-table">
 
 	<thead>
 	
@@ -105,10 +105,10 @@
 			</a>
 			|
 			<form th:action="@{/books/delete/{bookId}(bookId=${book.id})}"
-				  method="post"
-				  style="display:inline;">
+				  style="display:inline;"
+				  method="post">
 				  
-				  <button type="submit">
+				  <button class="btn btn-primary" type="submit">
 				  	Delete
 				  </button>
 				  
@@ -122,5 +122,6 @@
 </table>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
+</main>
 </body>
 </html>

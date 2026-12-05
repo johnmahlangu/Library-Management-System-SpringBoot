@@ -3,9 +3,11 @@
 <head th:replace = "~{fragments/head :: head('Edit Student Details')}"></head>
 
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-container">
 
-<h2>Edit Student Details</h2>
-
+<div class="page-heading"><div><p class="eyebrow">STUDENTS</p><h1>Edit Student Details</h1></div></div>
 <hr>
 
 <form th:action = "@{/students/update/{studentId}(studentId=${editStudent.id})}"
@@ -31,11 +33,12 @@
 	
 	<tr>
 		<td colspan="2">		
-		<button type="submit">Update Student</button>
-		<a th:href="@{/students}">Cancel</a>
+		<button type="submit" class="btn btn-primary">Update Student</button>
+		<a th:href="@{/students}" class="text-link">Cancel</a>
 		</td>
 	</tr>
 </table>
 </form>
+</main>
 </body>
 </html>

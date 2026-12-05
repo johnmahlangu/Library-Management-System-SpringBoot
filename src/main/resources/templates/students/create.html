@@ -3,8 +3,11 @@
 <head th:replace="~{fragments/head :: head('Add Student')}">
 
 <body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="page-container">
 
-<h2>Add New Student</h2>
+<div class="page-heading"><div><p class="eyebrow">STUDENTS</p><h1>Add New Student</h1></div></div>
 
 <hr>
 
@@ -61,12 +64,13 @@
 	
 	<tr>	
 		<td colspan="2">
-		<button type="submit">Save Student</button>		
-		<a th:href="@{/students}">Cancel</a>
+		<button class="btn btn-primary" type="submit">Save Student</button>		
+		<a th:href="@{/students}" class="text-link">Cancel</a>
 		</td>
 	</tr>
 	
 </table>
 </form>
+</main>
 </body>
 </html>

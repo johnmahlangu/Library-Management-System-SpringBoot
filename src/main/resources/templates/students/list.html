@@ -5,12 +5,14 @@
 <body>
 
 <div th:replace="~{fragments/header :: header}"></div>
-
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<h2>Manage Students</h2>
+<main class="page-container">
+<div th:replace="~{fragments/messages :: message}"></div>
 
-<h3>Search Students</h3>
+<div class="page-heading"><div><p class="eyebrow">PEOPLE</p><h1>Manage Students</h1><p class="page-description">Search, view and maintain registered library students.</p></div><a class="btn btn-primary" th:href="@{/students/create}">Register Student</a></div>
+
+<h2 class="section-title">Search Students</h2>
 
 <form th:action="@{/students}" method="get">
 
@@ -38,8 +40,8 @@
 	
 	<tr>
 		<td colspan="2">
-			<button type="submit">Search</button>
-			<a th:href="@{/students}">Clear Search</a>
+			<button type="submit" class="btn btn-primary">Search</button>
+			<a th:href="@{/students}" class="text-link">Clear Search</a>
 		</td>
 	</tr>
 </table>
@@ -51,7 +53,7 @@
 
 <br>
 
-<table border="1">
+<table "data-table">
 
 	<thead>
 		<tr>
@@ -80,7 +82,7 @@
 				<form th:action="@{/students/delete/{studentId}(studentId=${student.id})}"
 					  style="display:inline;"
 					  method="post">
-				<button type="submit">
+				<button type="submit" class="btn btn-primary">
 					Delete
 				</button>
 				</form>
@@ -88,6 +90,7 @@
 		</tr>
 	</tbody>
 </table>
+</main>
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>
