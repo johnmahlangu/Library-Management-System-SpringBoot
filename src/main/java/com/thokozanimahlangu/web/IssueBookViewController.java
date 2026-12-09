@@ -26,8 +26,6 @@ import lombok.RequiredArgsConstructor;
 public class IssueBookViewController {
 
 	public static final String ISSUES_PATH = "/issues";
-	public static final String ACTIVE_ISSUES = ISSUES_PATH + "/active";
-	public static final String ACTIVE_ISSUES_VIEW = "issues/active";
 	public static final String ISSUES_VIEW = "issues/list";
 	public static final String ISSUE_PATH_ID = ISSUES_PATH + "/{issueId}";
 	public static final String ISSUE_RECORD_VIEW = "issues/record";
@@ -35,9 +33,7 @@ public class IssueBookViewController {
 	public static final String CREATE_ISSUE_VIEW = "issues/create";
 	public static final String ISSUES_PATH_REDIRECT = "redirect:/issues";
 	public static final String RETURNED_BOOKS_PATH = ISSUES_PATH + "/returned";
-	public static final String RETURNED_BOOKS_VIEW = "issues/returned";
 	public static final String RETURN_BOOK_PATH = ISSUES_PATH + "/return/{issueId}";
-	public static final String ACTIVE_ISSUES_REDIRECT = "redirect:/issues/active";
 	
 	private final IssueBookService issueBookService;
 	private final StudentService studentService;
