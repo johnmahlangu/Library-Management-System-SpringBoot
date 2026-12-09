@@ -10,12 +10,6 @@
 <main class="page-container">
 <div class="page-heading"><div><p class="eyebrow">CIRCULATION</p><h1>Issue Records</h1><p class="page-description">Track borrowed books and returns.</p></div><a class="btn btn-primary" th:href="@{/issues/create}">Issue New Book</a></div>
 
-<p>
-	<a th:href="@{/issues/create}">
-		<button>Issue New Book</button>
-	</a>
-</p>
-
 <form th:action="@{/issues}" method="get">
 
 	<label>Status:</label>
