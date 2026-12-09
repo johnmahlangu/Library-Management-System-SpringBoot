@@ -133,6 +133,6 @@ public class IssueBookViewController {
 		// return book via the service layer
 		issueBookService.returnBook(issueId);
 		// Redirect to prevent duplicate submissions on page refresh
-		return ACTIVE_ISSUES_REDIRECT;
+		return ISSUES_PATH_REDIRECT;
 	}
 }
