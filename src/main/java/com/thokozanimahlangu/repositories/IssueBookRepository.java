@@ -24,4 +24,6 @@ public interface IssueBookRepository extends JpaRepository<IssueBook,UUID>{
 	List<IssueBook> findByStudentIdAndReturnDateIsNull(UUID studentId);
 	
 	Optional<IssueBook> findByBookIdAndReturnDateIsNull(UUID bookId);
+	
+	boolean existsByBookId(UUID bookId);
 }
