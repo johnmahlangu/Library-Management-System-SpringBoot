@@ -10,10 +10,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import com.thokozanimahlangu.entities.Book;
+import com.thokozanimahlangu.exceptions.BookHasIssueHistoryException;
+import com.thokozanimahlangu.exceptions.NotFoundException;
 import com.thokozanimahlangu.mappers.BookMapper;
 import com.thokozanimahlangu.models.BookDTO;
 import com.thokozanimahlangu.repositories.BookRepository;
 import com.thokozanimahlangu.repositories.BookSpecification;
+import com.thokozanimahlangu.repositories.IssueBookRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +31,7 @@ public class BookServiceJPA implements BookService{
 
 	private final BookRepository bookRepository;
 	private final BookMapper bookMapper;
+	private final IssueBookRepository issueBookRepository;
 	
 	public List<BookDTO> listBooks(UUID id, String title, String author, String isbn, Integer publicationYear, Boolean available) {
 		
@@ -83,12 +87,15 @@ public class BookServiceJPA implements BookService{
      */
 	public Boolean deleteBookById(UUID id) {
 		
-		if (bookRepository.existsById(id)) {			
-			bookRepository.deleteById(id);			
-			return true;
-		}		
-		return false;
-		}	
+		Book book = bookRepository.findById(id).orElseThrow(NotFoundException::new);
+		
+		if (issueBookRepository.existsByBookId(id)) {
+			throw new BookHasIssueHistoryException("This book cannot be deleted because it has issue history.");
+		}
+		bookRepository.delete(book);
+		
+		return true;
+	}
 	/**
      * Performs a partial update (Patch).
      * Only updates fields that are actually provided (not null/empty) in the DTO.

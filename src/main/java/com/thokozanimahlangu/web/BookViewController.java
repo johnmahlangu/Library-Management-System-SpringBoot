@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.thokozanimahlangu.exceptions.BookHasIssueHistoryException;
 import com.thokozanimahlangu.exceptions.NotFoundException;
 import com.thokozanimahlangu.models.BookDTO;
 import com.thokozanimahlangu.services.BookService;
@@ -159,12 +161,16 @@ public class BookViewController {
 	 * @throws NotFoundException if the book to delete does not exist
 	 */
 	@PostMapping(DELETE_BOOK_PATH)
-	public String deleteBook(@PathVariable UUID bookId) {
-		// Attempt to delete the book; if the service returns false (not found), throw a 404
-		if (!bookService.deleteBookById(bookId)) {
-			throw new NotFoundException();
+	public String deleteBook(@PathVariable UUID bookId, RedirectAttributes redirectAttributes) {
+		
+		try {
+			bookService.deleteBookById(bookId);
+			
+			redirectAttributes.addFlashAttribute("successMessage", "Book deleted successfully");
 		}
-		// Redirect to prevent duplicate deletions on page refresh
+		catch(BookHasIssueHistoryException ex) {
+			redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+		}
 		return BOOKS_REDIRECT;
 	}
 }
