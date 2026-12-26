@@ -1,0 +1,39 @@
+services:
+	
+ mysql:
+  image: mysql:8.4
+  container_name: lms-mysql
+		
+  environment:
+   MYSQL_DATABASE: lmsdb
+   MYSQL_USER: lmsuser
+   MYSQL_PASSWORD: lms123
+   MYSQL_ROOT_PASSWORD: root123
+		
+  volumes:
+   - mysql_data:/var/lib/mysql
+			
+  healthcheck:
+   test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+			
+ app:
+  build: .
+  container_name: library-management-system
+		
+  ports:
+   - "8080:8080"
+			
+  environment:
+   SPRING_PROFILES_ACTIVE: docker
+   MYSQLHOST: mysql
+   MYSQLPORT: 3306
+   MYSQLDATABASE: lmsdb
+   MYSQLUSER: lmsuser
+   MYSQLPASSWORD: lms123
+  
+  depends_on:
+   mysql:
+    condition: service_healthy
+	
+volumes:
+ mysql_data:
