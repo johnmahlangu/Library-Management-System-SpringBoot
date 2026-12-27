@@ -35,7 +35,7 @@ public class BookDTO {
 	private String isbn;
 	
 	@Builder.Default
-	private boolean available = true;
+	private Boolean available = true;
 	
 	private LocalDateTime createdDate;
 	
