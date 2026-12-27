@@ -23,6 +23,10 @@ jobs:
         java-version: '25'
         distribution: 'temurin'
         cache: maven
+
+    - name: Grant execute permission for mvnw
+      run: chmod +x mvnw
+      
     # Compile Java code, run tests, and package application into a .jar file in non-interactive batch mode
     - name: Build and test with Maven
       run: ./mvnw -B package --file pom.xml
