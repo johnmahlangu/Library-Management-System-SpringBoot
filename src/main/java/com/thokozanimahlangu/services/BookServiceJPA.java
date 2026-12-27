@@ -115,7 +115,10 @@ public class BookServiceJPA implements BookService{
 					}
 					if (bookDto.getPublicationYear() != null) {
 						foundBook.setPublicationYear(bookDto.getPublicationYear());
-					}					
+					}
+					if (bookDto.getAvailable() != null) {
+					    foundBook.setAvailable(bookDto.getAvailable());
+					}
 					return bookMapper.bookToBookDTO(bookRepository.save(foundBook));
 				});
 	}
